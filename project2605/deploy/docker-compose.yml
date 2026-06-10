@@ -1,0 +1,56 @@
+# 통합 실행 — front 9502 / backend 9522 / 도메인 p2.sumzip.com
+# 사용: cd deploy && docker compose up --build
+services:
+  mariadb:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: secret
+      MARIADB_DATABASE: road_safety
+    ports: ["3306:3306"]
+    volumes: ["dbdata:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      retries: 5
+
+  backend:
+    build: { context: .., dockerfile: backend/Dockerfile }
+    environment:
+      BACKEND_PORT: 9522
+      FRONTEND_PORT: 9502
+      DOMAIN: p2.sumzip.com
+      CORS_ORIGIN: "http://p2.sumzip.com,https://p2.sumzip.com,http://localhost:9502"
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: secret
+      DB_NAME: road_safety
+      SESSION_SECRET: change-me-in-production
+      INGEST_API_KEY: worker-shared-secret
+    ports: ["9522:9522"]
+    depends_on:
+      mariadb: { condition: service_healthy }
+
+  frontend:
+    build: { context: .., dockerfile: frontend/Dockerfile }
+    environment:
+      BACKEND_ORIGIN: "http://backend:9522"
+    ports: ["9502:9502"]
+    depends_on: [backend]
+
+  ai-worker:
+    build: { context: .., dockerfile: ai-worker/Dockerfile }
+    environment:
+      WORKER_BACKEND_URL: "http://backend:9522/api/v1"
+      INGEST_API_KEY: worker-shared-secret
+    depends_on: [backend]
+
+  nginx:
+    image: nginx:alpine
+    volumes:
+      - ./nginx/p2.sumzip.com.conf:/etc/nginx/conf.d/default.conf:ro
+    ports: ["80:80"]   # http://p2.sumzip.com → frontend/backend
+    depends_on: [frontend, backend]
+
+volumes:
+  dbdata:

@@ -1,0 +1,11 @@
+{
+  "name": "road-safety-ai-worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vision 추론 워커 (OpenCV/YOLO placeholder) → 탐지결과를 backend ingest로 전송",
+  "type": "module",
+  "scripts": {
+    "dev": "node src/index.mjs",
+    "start": "node src/index.mjs"
+  }
+}

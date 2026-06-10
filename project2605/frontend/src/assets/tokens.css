@@ -1,0 +1,64 @@
+/* 디자인 토큰 — getdesign "airbnb" 프리셋(DESIGN.md) 기준. 전 화면 일관 적용. */
+:root {
+  /* Airbnb Rausch 브랜드 보강색 */
+  --primary: #ff385c;
+  --primary-active: #e00b41;
+  --primary-disabled: #ffd1da;
+  --primary-weak: #ffe8ec;
+  --error-text: #c13515;
+
+  /* 표면/캔버스 */
+  --bg: #f7f7f7;            /* surface-soft */
+  --surface: #ffffff;       /* surface-card / canvas */
+  --surface-strong: #f2f2f2;
+  --border: #dddddd;        /* hairline */
+  --border-soft: #ebebeb;   /* hairline-soft */
+
+  /* 텍스트 */
+  --text: #222222;          /* ink */
+  --body: #3f3f3f;
+  --muted: #6a6a6a;
+
+  /* 위험도(도메인) */
+  --high: #c13515;          /* airbnb error 계열 */
+  --medium: #f59e0b;
+  --low: #008a05;
+
+  /* 형태 — airbnb: 카드 ~14px, 버튼 큰 라운드, 검색바 pill */
+  --radius: 14px;           /* rounded.lg */
+  --radius-pill: 999px;
+  --shadow: 0 1px 2px rgba(0,0,0,.08), 0 2px 8px rgba(0,0,0,.06);
+  --font: 'Airbnb Cereal VF', Circular, -apple-system, BlinkMacSystemFont, system-ui,
+          'Noto Sans KR', Roboto, 'Helvetica Neue', sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--body); }
+h1, h2, h3 { color: var(--text); font-weight: 600; letter-spacing: -0.2px; }
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border-soft);
+  border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px;
+}
+/* airbnb: 친근한 큰 라운드 버튼 */
+.btn {
+  background: var(--primary); color: #fff; border: 0; border-radius: 10px;
+  padding: 10px 16px; font-weight: 600; transition: background .15s;
+}
+.btn:hover { background: var(--primary-active); }
+.btn:disabled { background: var(--primary-disabled); cursor: default; }
+.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--border-strong, #c1c1c1); }
+.btn.ghost:hover { background: var(--surface-strong); }
+
+.badge { display: inline-block; padding: 3px 10px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 600; color: #fff; }
+.badge.high { background: var(--high); } .badge.medium { background: var(--medium); } .badge.low { background: var(--low); }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border-soft); font-size: 14px; }
+th { color: var(--muted); font-weight: 600; }
+
+input, select {
+  padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; font-family: inherit; color: var(--text);
+}
+input:focus, select:focus { outline: none; border-color: var(--text); }

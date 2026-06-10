@@ -1,0 +1,81 @@
+# secrets
+secrets/
+.env
+*.env
+.env.*
+!.env.example
+personal_project/capture_trans/config/settings.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Electron
+node_modules/
+dist/
+build/
+out/
+.next/
+.nuxt/
+.cache/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# binaries / installers / large files
+*.exe
+*.msi
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.rar
+*.iso
+*.dmg
+*.mp4
+*.avi
+*.mov
+
+# Anaconda installer
+.Anaconda*.exe
+Anaconda*.exe
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*:Zone.Identifier
+
+# local git recovery backups
+.git.corrupt-backup-*/
+.git.subrepo-backup-*/
+**/.git.subrepo-backup-*/
+
+# logs
+*.log
+logs/
+
+# database/local
+*.sqlite
+*.sqlite3
+*.db
+
+# model/data/checkpoints
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.safetensors
+*.h5
+*.pkl
+*.joblib

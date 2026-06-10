@@ -1,0 +1,276 @@
+openapi: 3.0.3
+info:
+  title: 스마트 도로 안전 관리 서비스 API
+  version: 0.1.0
+  description: >
+    CCTV 영상 분석 기반 도로 위험요소 탐지·신고 관리 REST API.
+    인증은 세션 기반, 권한은 역할 기반(RBAC). 모든 응답은 application/json.
+servers:
+  - url: /api/v1
+tags:
+  - { name: auth, description: 인증 }
+  - { name: cctv, description: CCTV 관리 }
+  - { name: detections, description: 탐지 결과 }
+  - { name: reports, description: 신고서 }
+  - { name: cases, description: 처리건 }
+  - { name: notifications, description: 알림 }
+  - { name: stats, description: 통계/리포트 }
+  - { name: ingest, description: AI 워커 수신 }
+
+paths:
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: 로그인(세션 생성)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/LoginRequest' } } }
+      responses:
+        '200': { description: 성공, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+        '401': { description: 인증 실패 }
+  /auth/logout:
+    post: { tags: [auth], summary: 로그아웃, responses: { '204': { description: 성공 } } }
+  /auth/me:
+    get: { tags: [auth], summary: 현재 사용자, responses: { '200': { description: 성공, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } } } }
+
+  /cctvs:
+    get:
+      tags: [cctv]
+      summary: CCTV 목록(상태 포함)
+      responses: { '200': { description: 성공, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Cctv' } } } } } }
+    post:
+      tags: [cctv]
+      summary: CCTV 등록 (admin)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CctvInput' } } } }
+      responses: { '201': { description: 생성, content: { application/json: { schema: { $ref: '#/components/schemas/Cctv' } } } } }
+  /cctvs/{id}:
+    patch:
+      tags: [cctv]
+      summary: CCTV 수정/비활성화 (admin)
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CctvInput' } } } }
+      responses: { '200': { description: 성공, content: { application/json: { schema: { $ref: '#/components/schemas/Cctv' } } } } }
+  /cctvs/recordings:
+    post:
+      tags: [cctv]
+      summary: 녹화 영상 업로드(배치 분석 요청)
+      requestBody: { required: true, content: { multipart/form-data: { schema: { type: object, properties: { cctv_id: { type: integer }, file: { type: string, format: binary } } } } } }
+      responses: { '202': { description: 접수(처리 대기) }, '415': { description: 미지원/손상 형식 } }
+
+  /detections:
+    get:
+      tags: [detections]
+      summary: 탐지 이력 검색/필터/정렬
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: region_id, in: query, schema: { type: integer } }
+        - { name: hazard_type, in: query, schema: { type: string } }
+        - { name: risk_level, in: query, schema: { type: string } }
+        - { name: review_status, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+      responses: { '200': { description: 성공, content: { application/json: { schema: { $ref: '#/components/schemas/DetectionPage' } } } } }
+  /detections/{id}:
+    get:
+      tags: [detections]
+      summary: 탐지 상세
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: 성공, content: { application/json: { schema: { $ref: '#/components/schemas/Detection' } } } } }
+  /detections/{id}/approve:
+    post:
+      tags: [detections]
+      summary: 탐지 승인 → 신고서 자동 생성·부서 자동 배정 (operator)
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses:
+        '200': { description: 승인 및 신고서 생성, content: { application/json: { schema: { $ref: '#/components/schemas/Report' } } } }
+  /detections/{id}/reject:
+    post:
+      tags: [detections]
+      summary: 탐지 오탐지 반려(사유 필수) (operator)
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [reason], properties: { reason: { type: string } } } } } }
+      responses: { '200': { description: 반려 처리 } }
+
+  /reports:
+    get:
+      tags: [reports]
+      summary: 신고서 목록
+      responses: { '200': { description: 성공, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Report' } } } } } }
+  /reports/{id}:
+    get:
+      tags: [reports]
+      summary: 신고서 상세
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '200': { description: 성공, content: { application/json: { schema: { $ref: '#/components/schemas/Report' } } } } }
+
+  /cases:
+    get:
+      tags: [cases]
+      summary: 처리건 목록(배정 건 스코프)
+      parameters: [{ name: status, in: query, schema: { type: string } }]
+      responses: { '200': { description: 성공, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Case' } } } } } }
+  /cases/{id}/status:
+    patch:
+      tags: [cases]
+      summary: 처리 상태 변경/완료 보고 (field_officer)
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [status], properties: { status: { type: string, enum: [in_progress, completed, rejected] }, result_note: { type: string } } } } } }
+      responses: { '200': { description: 성공, content: { application/json: { schema: { $ref: '#/components/schemas/Case' } } } } }
+  /cases/{id}/assign:
+    patch:
+      tags: [cases]
+      summary: 담당자 재배정 (manager)
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { assignee_id: { type: integer } } } } } }
+      responses: { '200': { description: 성공 } }
+
+  /notifications:
+    get:
+      tags: [notifications]
+      summary: 내 알림 목록
+      responses: { '200': { description: 성공, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Notification' } } } } } }
+  /notifications/{id}/read:
+    post:
+      tags: [notifications]
+      summary: 알림 읽음 처리
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { '204': { description: 성공 } }
+
+  /stats/summary:
+    get:
+      tags: [stats]
+      summary: 구역·기간·유형별 통계(탐지건수/처리율/평균처리시간/오탐지율)
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: region_id, in: query, schema: { type: integer } }
+      responses: { '200': { description: 성공, content: { application/json: { schema: { $ref: '#/components/schemas/StatsSummary' } } } } }
+  /stats/export:
+    get:
+      tags: [stats]
+      summary: 통계/이력 리포트 내보내기
+      responses: { '200': { description: 파일, content: { text/csv: {} } } }
+
+  /ingest/detections:
+    post:
+      tags: [ingest]
+      summary: AI 워커 → 탐지 결과 수신(서비스 인증)
+      description: 비식별 처리된 스냅샷 URL과 분류·신뢰도·위치를 등록. 임계치 미만은 pending, 중복은 Incident로 그룹화.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/IngestDetection' } } } }
+      responses: { '201': { description: 등록 } }
+
+components:
+  securitySchemes:
+    sessionCookie: { type: apiKey, in: cookie, name: sid }
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties: { email: { type: string }, password: { type: string } }
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        email: { type: string }
+        name: { type: string }
+        role: { type: string, enum: [admin, operator, field_officer, manager] }
+        department_id: { type: integer, nullable: true }
+        region_id: { type: integer, nullable: true }
+    Cctv:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        source_type: { type: string, enum: [live_stream, recorded_upload] }
+        stream_url: { type: string, nullable: true }
+        latitude: { type: number }
+        longitude: { type: number }
+        region_id: { type: integer }
+        status: { type: string, enum: [normal, disconnected, degraded] }
+        is_active: { type: boolean }
+    CctvInput:
+      type: object
+      required: [name, source_type, region_id]
+      properties:
+        name: { type: string }
+        source_type: { type: string, enum: [live_stream, recorded_upload] }
+        stream_url: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+        region_id: { type: integer }
+        is_active: { type: boolean }
+    Detection:
+      type: object
+      properties:
+        id: { type: integer }
+        cctv_id: { type: integer }
+        incident_id: { type: integer, nullable: true }
+        hazard_type: { type: string, enum: [pothole, obstacle, waste_tire, damaged_facility] }
+        risk_level: { type: string, enum: [high, medium, low] }
+        confidence: { type: number }
+        latitude: { type: number }
+        longitude: { type: number }
+        snapshot_url: { type: string }
+        detected_at: { type: string, format: date-time }
+        review_status: { type: string, enum: [pending, approved, rejected] }
+        reject_reason: { type: string, nullable: true }
+    DetectionPage:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Detection' } }
+        page: { type: integer }
+        total: { type: integer }
+    IngestDetection:
+      type: object
+      required: [cctv_id, hazard_type, risk_level, confidence, snapshot_url, detected_at]
+      properties:
+        cctv_id: { type: integer }
+        hazard_type: { type: string, enum: [pothole, obstacle, waste_tire, damaged_facility] }
+        risk_level: { type: string, enum: [high, medium, low] }
+        confidence: { type: number }
+        latitude: { type: number }
+        longitude: { type: number }
+        snapshot_url: { type: string, description: 비식별(마스킹) 처리된 이미지 }
+        detected_at: { type: string, format: date-time }
+    Report:
+      type: object
+      properties:
+        id: { type: integer }
+        detection_id: { type: integer }
+        hazard_type: { type: string }
+        risk_level: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+        snapshot_url: { type: string }
+        occurred_at: { type: string, format: date-time }
+        department_id: { type: integer }
+        delivery_status: { type: string, enum: [pending, delivered, failed] }
+    Case:
+      type: object
+      properties:
+        id: { type: integer }
+        report_id: { type: integer }
+        department_id: { type: integer }
+        assignee_id: { type: integer, nullable: true }
+        status: { type: string, enum: [received, in_progress, completed, rejected] }
+        result_note: { type: string, nullable: true }
+        processing_seconds: { type: integer, nullable: true }
+    Notification:
+      type: object
+      properties:
+        id: { type: integer }
+        type: { type: string, enum: [detection_alert, assignment, escalation, delivery_failed] }
+        ref_type: { type: string }
+        ref_id: { type: integer }
+        status: { type: string, enum: [unread, read] }
+        sent_at: { type: string, format: date-time }
+    StatsSummary:
+      type: object
+      properties:
+        total_detections: { type: integer }
+        completion_rate: { type: number }
+        avg_processing_seconds: { type: number }
+        false_positive_rate: { type: number }
+        by_hazard_type: { type: object, additionalProperties: { type: integer } }
+security:
+  - sessionCookie: []

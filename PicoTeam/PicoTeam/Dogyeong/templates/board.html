@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}게시판{% endblock %}
+
+{% block header %}
+    <header>
+        <h1>게시판</h1>
+        <div class="user-area">
+            <span>{{ user_name }}님 환영합니다.</span>
+            <a href="{{ url_for('logout') }}">로그아웃</a>
+        </div>
+    </header>
+{% endblock %}
+
+{% block content %}
+
+<section class="panel">
+    <h2>글 목록</h2>
+    {% if boards %}
+    <ul class="board-list">
+        {% for board in boards %}
+        <li>
+            <a href="{{ url_for('board_detail', board_id=board.boardId) }}">
+                {{ board.title }}
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">등록된 글이 없습니다.</p>
+    {% endif %}
+</section>
+<section class="panel">
+    <h2>글 작성</h2>
+    <form action="{{ url_for('write') }}" method="post">
+        <label for="title">제목</label>
+        <input type="text" id="title" name="title" required>
+
+        <label for="content">내용</label>
+        <textarea id="content" name="content" required></textarea>
+
+        <button type="submit">등록</button>
+    </form>
+</section>
+{% endblock %}
