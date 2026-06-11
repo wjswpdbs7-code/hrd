@@ -6,8 +6,20 @@ import { checkTranslationUsage, recordTranslationUsage, resetExpiredUsage } from
 
 const USAGE_KEY = 'capture-trans.translationUsage';
 const UI_FONT_STACK = "Arial, 'Malgun Gothic', 'Noto Sans CJK KR', 'Noto Sans KR', 'Segoe UI', system-ui, sans-serif";
+const DEFAULT_SETTINGS = {
+  googleTranslationApiKey: '',
+  defaultTargetLanguage: 'ko',
+  defaultSourceLanguage: 'auto',
+  ocrLanguages: 'eng+kor',
+  enableTranslationApi: true,
+  maxCharsPerRun: 5000,
+  maxCharsPerDay: 30000,
+  maxCharsPerMonth: 300000
+};
 const els = {
   captureBtn: document.querySelector('#captureBtn'),
+  tabs: [...document.querySelectorAll('.tab')],
+  panels: [...document.querySelectorAll('.tab-panel')],
   targetLanguage: document.querySelector('#targetLanguage'),
   sourceLanguage: document.querySelector('#sourceLanguage'),
   ocrLanguages: document.querySelector('#ocrLanguages'),
@@ -33,28 +45,45 @@ const els = {
   translatedText: document.querySelector('#translatedText')
 };
 
-let state = { settings: {}, usage: loadUsage(), originalImageDataUrl: '', translatedImageDataUrl: '', originalText: '', translatedText: '' };
+let state = { settings: { ...DEFAULT_SETTINGS }, usage: loadUsage(), originalImageDataUrl: '', translatedImageDataUrl: '', originalText: '', translatedText: '' };
 
 init();
 
-async function init() {
-  state.settings = await window.captureTrans.loadSettings();
-  els.targetLanguage.value = state.settings.defaultTargetLanguage || 'ko';
-  els.sourceLanguage.value = state.settings.defaultSourceLanguage || 'auto';
-  els.ocrLanguages.value = state.settings.ocrLanguages || 'eng+kor';
-  els.enableTranslationApi.checked = Boolean(state.settings.enableTranslationApi);
-  els.maxCharsPerRun.value = state.settings.maxCharsPerRun || 5000;
-  els.maxCharsPerDay.value = state.settings.maxCharsPerDay || 30000;
-  els.maxCharsPerMonth.value = state.settings.maxCharsPerMonth || 300000;
-  els.apiKey.value = state.settings.googleTranslationApiKey || '';
+function init() {
+  applySettingsToForm(state.settings);
   state.usage = resetExpiredUsage(state.usage);
   saveUsage();
   updateUsageMeter();
   bindEvents();
+  setStatus('준비됨');
+  window.requestAnimationFrame(loadSettingsInBackground);
+}
+
+async function loadSettingsInBackground() {
+  try {
+    state.settings = { ...DEFAULT_SETTINGS, ...(await window.captureTrans.loadSettings()) };
+    applySettingsToForm(state.settings);
+    updateUsageMeter();
+  } catch (error) {
+    console.error(error);
+    setStatus('설정 로드 실패: 기본값으로 시작합니다.');
+  }
+}
+
+function applySettingsToForm(settings) {
+  els.targetLanguage.value = settings.defaultTargetLanguage || 'ko';
+  els.sourceLanguage.value = settings.defaultSourceLanguage || 'auto';
+  els.ocrLanguages.value = settings.ocrLanguages || 'eng+kor';
+  els.enableTranslationApi.checked = Boolean(settings.enableTranslationApi);
+  els.maxCharsPerRun.value = settings.maxCharsPerRun || 5000;
+  els.maxCharsPerDay.value = settings.maxCharsPerDay || 30000;
+  els.maxCharsPerMonth.value = settings.maxCharsPerMonth || 300000;
+  els.apiKey.value = settings.googleTranslationApiKey || '';
 }
 
 function bindEvents() {
   els.captureBtn.addEventListener('click', runCaptureWorkflow);
+  els.tabs.forEach((tab) => tab.addEventListener('click', () => activateTab(tab.dataset.tab)));
   els.saveSettingsBtn.addEventListener('click', saveSettings);
   els.copyOriginalImageBtn.addEventListener('click', () => copyImage(state.originalImageDataUrl, '원본 이미지를 클립보드에 복사했습니다.'));
   els.saveOriginalImageBtn.addEventListener('click', () => saveImage(state.originalImageDataUrl, '원본 PNG로 저장했습니다.'));
@@ -82,6 +111,16 @@ async function saveSettings() {
   setStatus('설정을 저장했습니다.');
 }
 
+function activateTab(name) {
+  els.tabs.forEach((tab) => tab.classList.toggle('active', tab.dataset.tab === name));
+  els.panels.forEach((panel) => panel.classList.toggle('active', panel.dataset.panel === name));
+}
+
+function refreshSettingsFromForm() {
+  state.settings = { ...state.settings, ...readSettingsFromForm() };
+  updateUsageMeter();
+}
+
 function readSettingsFromForm() {
   return {
     googleTranslationApiKey: els.apiKey.value.trim(),
@@ -97,8 +136,9 @@ function readSettingsFromForm() {
 
 async function runCaptureWorkflow() {
   try {
+    refreshSettingsFromForm();
+    activateTab('results');
     setBusy(true, '영역을 선택하세요. 앱 창은 잠시 숨겨집니다.');
-    await saveSettings();
     const capture = await window.captureTrans.selectRegion();
     if (!capture?.imageDataUrl) { setBusy(false, '캡처가 취소되었습니다.'); return; }
     state.originalImageDataUrl = capture.imageDataUrl;

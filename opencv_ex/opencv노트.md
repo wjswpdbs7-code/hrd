@@ -88,3 +88,29 @@
 
 - MJPEG 스트림은 Motion JPEG 스트림으로, 각 프레임이 JPEG 이미지로 인코딩된 비디오 스트림입니다.
 
+## OpenCV의 연산
+
+- 밝기 조절은 이미지의 밝기를 변경하는 과정입니다. OpenCV에서는 add 함수를 사용하여 이미지의 밝기를 조절할 수 있습니다. 예를 들어, `cv::add(image, cv::Scalar(value), result)`를 사용하여 이미지의 밝기를 증가시킬 수 있습니다.
+
+- broadcasting: OpenCV에서는 브로드캐스팅을 지원하여, 이미지와 스칼라 값을 연산할 때 자동으로 크기를 맞춰줍니다. 예를 들어, `cv::add(image, cv::Scalar(value), result)`에서 `cv::Scalar(value)`는 이미지의 모든 픽셀에 동일한 값을 더하는 브로드캐스팅이 적용됩니다.
+
+-saturate_cast: OpenCV에서는 `cv::saturate_cast` 함수를 사용하여 연산 결과가 데이터 타입의 범위를 벗어나지 않도록 합니다. 예를 들어, 밝기 조절 시 픽셀 값이 255를 초과하지 않도록 `cv::saturate_cast<uchar>(value)`를 사용할 수 있습니다.
+
+-contrast 조절은 이미지의 명암을 변경하는 과정입니다. OpenCV에서는 `cv::convertScaleAbs` 함수를 사용하여 이미지의 명암을 조절할 수 있습니다. 예를 들어, `cv::convertScaleAbs(image, result, alpha, beta)`를 사용하여 이미지의 명암을 조절할 수 있습니다. 여기서 `alpha`는 명암 조절 계수이고, `beta`는 밝기 조절 계수입니다
+곱하기 연산을 사용하여 명암을 조절할 때, `alpha` 값을 증가시키면 명암이 증가하고, 감소시키면 명암이 감소합니다. `beta` 값을 사용하여 밝기를 조절할 수도 있습니다. 예를 들어, `cv::convertScaleAbs(image, result, 1.5, 0)`는 이미지의 명암을 1.5배로 증가시키고 밝기는 변경하지 않습니다. 
+equalize : OpenCV에서는 `cv::equalizeHist` 함수를 사용하여 이미지의 히스토그램을 평활화할 수 있습니다. 예를 들어, `cv::equalizeHist(image, result)`를 사용하여 이미지의 히스토그램을 평활화할 수 있습니다. 히스토그램 평활화는 이미지의 명암을 개선하여 더 나은 시각적 품질을 제공하는 데 사용됩니다.
+
+## 필터링
+
+-  필터링은 이미지에서 특정 패턴이나 특징을 강조하거나 제거하는 과정입니다. OpenCV에서는 다양한 필터링 기법을 제공하여 이미지의 노이즈를 제거하거나 에지를 검출할 수 있습니다.
+
+- 원리 : 필터링은 이미지의 각 픽셀에 대해 주변 픽셀과의 관계를 이용하여 새로운 값을 계산하는 과정입니다. 예를 들어, 블러링 필터는 주변 픽셀의 평균값을 계산하여 중앙 픽셀의 값을 변경합니다.
+- 블러링 필터는 이미지의 노이즈를 제거하거나 부드럽게 만드는 데 사용됩니다. OpenCV에서는 `cv::blur` 함수를 사용하여 블러링을 적용할 수 있습니다. 예를 들어, `cv::blur(image, result, cv::Size(5, 5))`는 5x5 커널을 사용하여 이미지를 블러링합니다.
+
+## 기하 변환
+
+- 기하 변환은 이미지의 위치, 크기, 회전 등을 변경하는 과정입니다. OpenCV에서는 다양한 기하 변환 함수를 제공하여 이미지를 변형할 수 있습니다.
+
+- affine 변환은 이미지의 평행 이동, 회전, 크기 조절 등을 포함하는 기하 변환입니다. OpenCV에서는 `cv::warpAffine` 함수를 사용하여 affine 변환을 적용할 수 있습니다. 예를 들어, `cv::warpAffine(image, result, M, cv::Size(width, height))`는 affine 변환 행렬 `M`을 사용하여 이미지를 변형합니다.
+
+- perspective 변환은 이미지의 원근감을 변경하는 기하 변환입니다. OpenCV에서는 `cv::warpPerspective` 함수를 사용하여 perspective 변환을 적용할 수 있습니다. 예를 들어, `cv::warpPerspective(image, result, M, cv::Size(width, height))`는 perspective 변환 행렬 `M`을 사용하여 이미지를 변형합니다.

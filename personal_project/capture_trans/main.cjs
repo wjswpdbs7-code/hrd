@@ -4,6 +4,8 @@ const fs = require('node:fs/promises');
 const { normalizeTesseractPayload } = require('./src/shared/ocrNormalize.cjs');
 const { mergeOcrPayloads } = require('./src/shared/ocrMerge.cjs');
 
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
+
 const rootDir = __dirname;
 let mainWindow;
 let selectorWindow;
@@ -13,12 +15,14 @@ let ocrWorkerLanguages;
 
 function createMainWindow() {
   mainWindow = new BrowserWindow({
-    width: 1180,
-    height: 820,
-    minWidth: 980,
-    minHeight: 680,
+    width: 1080,
+    height: 720,
+    minWidth: 860,
+    minHeight: 560,
     backgroundColor: '#08090a',
-    title: 'Capture Trans',
+    title: '',
+    autoHideMenuBar: true,
+    show: true,
     webPreferences: {
       preload: path.join(rootDir, 'src/main/preload.cjs'),
       contextIsolation: true,
