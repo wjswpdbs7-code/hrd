@@ -13,7 +13,7 @@ int main()
 {
     int pos = 0; // 트랙바의 위치를 저장할 변수
     
-    String folderPath = "/home/korea_hrd_1_12/hrd/opencv_ex/data/";
+    String folderPath = "/home/jjy_laptop/hrd/opencv_ex/data/";
     Mat img = imread(folderPath + "lenna.bmp");
     namedWindow("img");
     createTrackbar("level", "img", &pos, 255, on_level_change, (void*)&img); // "img" 창에 트랙바 생성

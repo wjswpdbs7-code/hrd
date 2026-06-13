@@ -6,7 +6,7 @@
 using namespace std;
 using namespace cv;
 
-String folderPath = "/home/korea_hrd_1_12/hrd/opencv_ex/data/";
+String folderPath = "/home/jjy_laptop/hrd/opencv_ex/data/";
 
 int main()
 {

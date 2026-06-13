@@ -48,7 +48,7 @@ void onMouse(int event, int x, int y, int flags, void* userdata) {
 
 int main() {
     // 1. 원본 고양이 이미지 로드 및 2배 확대
-    const String folderPath = "/home/korea_hrd_1_12/hrd/opencv_ex/data/";
+    const String folderPath = "/home/jjy_laptop/hrd/opencv_ex/data/";
     Mat originalSrc = imread(folderPath + "oioi_cat.jpg");
 
     if (originalSrc.empty()) {

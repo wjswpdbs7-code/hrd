@@ -10,7 +10,7 @@ using namespace cv;
 
 int main(){
 
-    const String folderPath = "/home/korea_hrd_1_12/hrd/opencv_ex/data/";
+    const String folderPath = "/home/jjy_laptop/hrd/opencv_ex/data/";
     Mat img = imread(folderPath + "candies.png");
     vector<Mat> bgr_planes;
     Mat b_planes, g_planes, r_planes;

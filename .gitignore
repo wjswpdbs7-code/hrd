@@ -79,3 +79,7 @@ logs/
 *.h5
 *.pkl
 *.joblib
+
+# Caffe/OpenCV model weights (too large for normal GitHub git storage)
+*.caffemodel
+*.caffemodel.*

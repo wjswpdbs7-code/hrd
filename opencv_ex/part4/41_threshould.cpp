@@ -7,7 +7,7 @@ using namespace cv;
 
 int main()
 {
-    const String folderPath = "/home/korea_hrd_1_12/hrd/opencv_ex/data/";
+    const String folderPath = "/home/jjy_laptop/hrd/opencv_ex/data/";
     Mat img = imread(folderPath + "sudoku.jpg", IMREAD_GRAYSCALE);
     Mat img2;
     threshold(img, img2, 128, 255, THRESH_OTSU);

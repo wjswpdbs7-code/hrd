@@ -5,7 +5,7 @@
 using namespace std;
 using namespace cv;
 
-String folderPath = "/home/korea_hrd_1_12/hrd/opencv_ex/data/";
+String folderPath = "/home/jjy_laptop/hrd/opencv_ex/data/";
 
 // 가상의 카메라 크기 정의 (colors.hpp에 없다면 직접 정의 필요)
 const int cam_w = 640;

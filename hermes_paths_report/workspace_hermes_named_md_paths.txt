@@ -1,0 +1,2 @@
+/home/jjy_laptop/hrd/ABC_PROJECT/project_file/docs/헤르메스_사용법.md
+/home/jjy_laptop/hrd/naver_blog_automation/posts/hermes_naver_test.md

@@ -6,7 +6,7 @@
 using namespace std;
 using namespace cv;
 
-String folderPath = "/home/korea_hrd_1_12/hrd/opencv_ex/data/";
+String folderPath = "/home/jjy_laptop/hrd/opencv_ex/data/";
 
 Ptr<cv::freetype::FreeType2> rapperFreeTypeCenterSetup(const String &fontpath)
 {
@@ -34,7 +34,7 @@ int main()
     Mat img(1000, 1200, CV_8UC3, colors::WHITE);
 
     int a = 0, b = 0, c = 0;
-    auto ft2 = rapperFreeTypeCenterSetup("/home/korea_hrd_1_12/hrd/opencv_ex/data/NanumPenScript-Regular.ttf");
+    auto ft2 = rapperFreeTypeCenterSetup("/home/jjy_laptop/hrd/opencv_ex/data/NanumPenScript-Regular.ttf");
 
     String text = "이것은 IOT 수업 입니다.";
 

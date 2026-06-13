@@ -7,7 +7,7 @@ using namespace cv;
 
 int main()
 {
-    const String folderPath = "/home/korea_hrd_1_12/hrd/opencv_ex/data/";
+    const String folderPath = "/home/jjy_laptop/hrd/opencv_ex/data/";
     Mat img = imread(folderPath + "oioi_cat.jpg");
     Point2f srcPts[4], dstPts[4];
 

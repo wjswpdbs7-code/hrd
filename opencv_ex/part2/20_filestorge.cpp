@@ -7,7 +7,7 @@ using namespace cv;
 
 int main()
 {
-    const String folderPath = "/home/korea_hrd_1_12/hrd/opencv_ex/data/";
+    const String folderPath = "/home/jjy_laptop/hrd/opencv_ex/data/";
     String name = "jun je yun";
     int age =  18;
     Point pt1(100, 200);

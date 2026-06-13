@@ -3,7 +3,7 @@
 
 using namespace cv;
 using namespace std;
-const String folderPath = "/home/korea_hrd_1_12/hrd/opencv_ex/data/";
+const String folderPath = "/home/jjy_laptop/hrd/opencv_ex/data/";
 void setLabel(Mat &img, const vector<Point> &pts, const String &label)
 {
     Rect rc = boundingRect(pts);

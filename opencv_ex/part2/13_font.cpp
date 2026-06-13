@@ -1,4 +1,4 @@
-#include </home/korea_hrd_1_12/hrd/opencv_ex/part2/colors.hpp>
+#include "colors.hpp"
 #include <iostream>
 #include <opencv2/opencv.hpp>
 #include <opencv2/freetype.hpp>
@@ -6,7 +6,7 @@
 using namespace std;
 using namespace cv;
 
-String folderPath = "/home/korea_hrd_1_12/opencv/data/";
+String folderPath = "/home/jjy_laptop/hrd/opencv_ex/data/";
 
 int main()
 {
