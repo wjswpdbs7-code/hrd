@@ -19,6 +19,18 @@ env/
 .mypy_cache/
 .ruff_cache/
 
+# Road CCTV project lives in its own repository only.
+# Do not track ABC project files, local datasets, captures, or generated ML artifacts
+# from this parent hrd repository.
+ABC_PROJECT/
+ABC_PROJECT/**
+ABC_PROJECT*/
+dataset/
+datasets/
+data/aihub*/
+data/generated*/
+runs/
+
 # Node / Electron
 node_modules/
 dist/
