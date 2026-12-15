@@ -1,9 +1,9 @@
 {
-  "googleTranslationApiKey": "AIzaSyCYzkfuSGRDGqdPUcM6OXzNSvGTGIJlpc8",
+  "googleTranslationApiKey": "",
   "defaultTargetLanguage": "ko",
   "defaultSourceLanguage": "auto",
   "ocrLanguages": "eng+kor",
-  "enableTranslationApi": true,
+  "enableTranslationApi": false,
   "maxCharsPerRun": 5000,
   "maxCharsPerDay": 30000,
   "maxCharsPerMonth": 300000,

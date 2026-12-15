@@ -79,3 +79,8 @@ npm run package
 ```
 
 WSL에서 Windows Electron 앱을 실제 화면 캡처까지 검증하려면 Windows 쪽 Node/Electron 환경에서 실행하는 것을 권장합니다.
+
+
+## 로컬 설정
+
+처음 실행하기 전에 `config/settings.example.json`을 `config/settings.json`으로 복사합니다. 번역 API는 기본적으로 꺼져 있습니다. 키는 로컬 설정에만 입력하세요.

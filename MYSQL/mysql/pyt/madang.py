@@ -1,3 +1,4 @@
+import os
 import pymysql
 #=====================================================================변수 설정=====================================================================
 
@@ -5,7 +6,7 @@ host = "localhost"# mysql이 내 컴퓨터에 설치되어 있기 때문에 loca
 port = 3306 # mysql의 기본 포트 번호는 3306
 database = "madang" # mysql에서 사용할 데이터베이스 이름
 username = "root" # mysql의 기본 사용자 이름은 root
-password = "1234" # mysql의 기본 비밀번호는 1234
+password = os.environ["MYSQL_PASSWORD"]
 
 conflag = True # DB 연결 성공 여부를 나타내는 플래그 변수
 
