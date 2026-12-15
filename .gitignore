@@ -113,3 +113,8 @@ __pycache__/
 .venv/
 personal_project/capture_trans/config/settings.json
 *.bak
+*.egg-info/
+*.o
+*.out
+hermes_paths_report/
+.tmp-electron-probe/

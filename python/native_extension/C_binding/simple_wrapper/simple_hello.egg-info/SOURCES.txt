@@ -1,9 +1,0 @@
-setup.py
-simple_hello/__init__.pyi
-simple_hello/hello.pyi
-simple_hello/hello_core.c
-simple_hello.egg-info/PKG-INFO
-simple_hello.egg-info/SOURCES.txt
-simple_hello.egg-info/dependency_links.txt
-simple_hello.egg-info/not-zip-safe
-simple_hello.egg-info/top_level.txt

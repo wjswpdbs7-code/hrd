@@ -1,2 +1,0 @@
-[console_scripts]
-test_package_main = test_package.__init__:main
